@@ -34,13 +34,13 @@ cd <MAST_control checkout>/root/home/mast
 make check-deployed
 ```
 
-Read-only, no root needed. One line per tracked file: `ok`, `DRIFTED` (with a unified diff, `-` host / `+` repo) or `MISSING`. It exits non-zero on any difference. A `tolerated` line is a known, accepted divergence (currently `mast-control.service`) and does not fail the check.
+Read-only, no root needed, so it works as a cron line or a CI step as readily as by hand. One line per tracked file: `ok`, `DRIFTED` (with a unified diff, `-` host / `+` repo) or `MISSING`. It exits non-zero on any difference. A `tolerated` line is a known, accepted divergence (currently `mast-control.service`) and does not fail the check.
 
 A `DRIFTED` line has two legitimate fixes: deploy the repo, or bring the host's change back into the repo through a pull request. The check never reconciles anything itself. It knows only the files listed in the Makefile's `DEPLOYED` variable, so a new file under `root/` needs an entry there too.
 
 ### Deploy nginx or Prometheus config
 
-From an up-to-date checkout on the host:
+Run on the host, as root, from an up-to-date checkout there (`/home/mast/PycharmProjects/MAST_control`). The Makefile never reaches out over the network: no `ssh`, no `scp`.
 
 ```sh
 cd <MAST_control checkout>/root/home/mast
@@ -49,10 +49,16 @@ sudo make deploy-prometheus   # promtool check, prometheus.yml -> /etc, SIGHUP, 
 make check-deployed           # should now be clean
 ```
 
-- `deploy-nginx` refuses while `/etc/nginx/sites-enabled/default` exists (both claim `default_server`, and nginx would fail to start). Remove that symlink and re-run. If `nginx -t` fails, the previous vhost is restored and nginx keeps running.
-- `deploy-prometheus` checks the file with `promtool` before copying, reloads with SIGHUP (the only reload this Prometheus accepts), and waits up to 20 s for Prometheus to confirm the reload. If it does not confirm, the target fails and Prometheus is still on the previous config: check `journalctl -u prometheus -n 20`.
-- `nginx -t` needs root on this host, because the vhost reads a private key the `mast` account cannot open.
-- Certificates are a separate pair of targets, `make-certs` then `sudo make deploy-certs`; see the Makefile.
+- `deploy-nginx` refuses while `/etc/nginx/sites-enabled/default` exists (both claim `default_server` on port 80, and nginx would fail to start, taking the host's whole web surface with it). Remove that symlink and re-run:
+
+  ```sh
+  sudo rm /etc/nginx/sites-enabled/default
+  ```
+
+  The live vhost is kept as `.bak` across the test and restored if `nginx -t` fails, so nginx keeps running on the previous config. The `.bak` is not matched by the `conf.d/*.conf` include, so it is inert.
+- `deploy-prometheus` checks the file with `promtool` before copying, reloads with SIGHUP (the only reload this Prometheus accepts: the unit declares no `ExecReload`, and without `--web.enable-lifecycle` a `POST /-/reload` answers 403; SIGHUP costs no scrape gap), and waits up to 20 s for Prometheus to confirm the reload. If it does not confirm, the target fails and Prometheus is still on the previous config: check `journalctl -u prometheus -n 20`.
+- `nginx -t` and `nginx -T` need root on this host, because the vhost reads `/etc/ssl/private/mast-ns-control.key`, which the `mast` account cannot open. Run without root, they report a spurious `[emerg] cannot load certificate key`.
+- Certificates are a separate pair of targets, `make-certs` then `sudo make deploy-certs`; see the Makefile. `deploy-certs` installs certificates only, never the vhost: it reads the key `make-certs` leaves in `/tmp`, so it cannot ship a config-only change. Use `deploy-nginx` for the vhost.
 
 ## Monitoring: Prometheus and Grafana
 
@@ -107,9 +113,10 @@ make status
 ```sh
 make status        # systemctl status mast-monitor-db
 make logs          # follow the journal; all output goes there
+.venv/bin/python mast_mongo_monitor.py -c config.toml    # what the service runs, for a foreground run
 ```
 
-**Service is `failed` with `status=78/CONFIG`.** The site file is missing, unreadable, malformed, or does not set `[mongo] host`. The service deliberately does not restart on this. Fix the file and restart:
+**Service is `failed` with `status=78/CONFIG`.** The site file is missing, unreadable, malformed, or does not set `[mongo] host` (a malformed `config.toml`, a wrongly typed value, or a `[service] repo_path` that is not a git checkout fail the same way). `journalctl -u mast-monitor-db -n 3` shows one `CRITICAL` line naming the file. The service deliberately does not restart on this, and no timer restarts it either. Fix the file and restart:
 
 ```sh
 cd ~/PycharmProjects/MAST_config_db
@@ -123,7 +130,9 @@ An unreachable database is not a config error: the service exits 1 and systemd k
 
 ### Restore the database
 
-A restore point is a git revision of MAST_config_db. `mast-restore-db` reads the whole backup at that revision first (nothing changes if any file is bad), then drops and replaces each collection and compares it with its file.
+A restore point is a git revision of MAST_config_db. `mast-restore-db` reads the whole backup at that revision first (nothing changes if any file is bad), then drops and replaces each collection (documents inserted in file order) and compares it with its file.
+
+By default the target server comes from the config (`config.toml` + `config.local.toml`) and the database is `[mongo] database`; `--uri` and `--db` override them.
 
 ```sh
 mast-restore-db --list                                    # recent backup commits
@@ -140,8 +149,8 @@ mast-restore-db --uri 'mongodb://localhost:27017/?directConnection=true'   # a f
 | `78` | Config error |
 
 - Collections in the target that are not in the backup are listed and left alone.
-- **Not restored:** indexes, collection options and the replica-set config ([MAST_config_db#11 The backup does not cover indexes, collection options or the replica-set config](https://github.com/The-MAST-project/MAST_config_db/issues/11)).
-- The tool runs anywhere with a checkout and its `.venv` (`CONFIG_REPO=/path/to/checkout mast-restore-db …`). The checkout still needs a `config.local.toml` setting `[mongo] host`; with `--uri` any placeholder value will do.
+- **Not restored:** indexes (today every collection has only the default `_id` index), collection options and the replica-set config ([MAST_config_db#11 The backup does not cover indexes, collection options or the replica-set config](https://github.com/The-MAST-project/MAST_config_db/issues/11)).
+- The tool runs anywhere with a checkout and its `.venv` (`CONFIG_REPO=/path/to/checkout mast-restore-db …`, or `.venv/bin/python mast_restore_db.py --repo … --config …`) and needs no `mongoimport` or `mongosh`. The config is loaded first, even for `--list` or with `--uri`, so the checkout still needs a `config.local.toml` setting `[mongo] host`; with `--uri` any placeholder value will do.
 
 ### Rebuild the database server from the backup
 

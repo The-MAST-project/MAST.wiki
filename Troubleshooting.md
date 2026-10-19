@@ -1,11 +1,11 @@
----
+<!--
 triggers:
   MAST_common:
     - dlipowerswitch.py
   MAST_provisioning:
     - client/bootstrap.ps1
     - server/providers/nomachine/provide-nomachine.ps1
----
+-->
 
 # Troubleshooting
 

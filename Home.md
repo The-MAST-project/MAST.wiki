@@ -1,6 +1,6 @@
----
+<!--
 triggers: {}
----
+-->
 # MAST wiki
 
 Operational how-tos for the MAST team: how to reach the systems, run a unit, observe, calibrate, provision, and recover when something breaks.
@@ -28,14 +28,14 @@ Code and its developer documentation live in the [repos](https://github.com/The-
 
 ## How pages stay true
 
-Each page starts with a `triggers` block naming the code it describes, as git path globs per repo:
+Each page starts with a `triggers` block, inside an HTML comment so it doesn't render, naming the code the page describes as git path globs per repo. Open the page in the editor to see it:
 
-```yaml
----
+```
+<!--
 triggers:
   MAST_unit.2024-12-12:
     - src/app.py
----
+-->
 ```
 
 Code points back at the page with its URL in a comment (`# How-to: https://github.com/The-MAST-project/MAST/wiki/<Page>`). Whoever changes a file a page's triggers cover, or a file carrying a pointer, re-checks that page and updates it in the same piece of work. When code moves, update the trigger with it.

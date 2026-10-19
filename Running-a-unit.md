@@ -1,4 +1,4 @@
----
+<!--
 triggers:
   MAST_unit.2024-12-12:
     - README.md
@@ -14,7 +14,7 @@ triggers:
     - README.md
     - __main__.py
     - api.py
----
+-->
 
 # Running a unit
 

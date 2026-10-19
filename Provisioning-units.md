@@ -1,4 +1,4 @@
----
+<!--
 triggers:
   MAST_provisioning:
     - server/check_and_provision.py
@@ -18,7 +18,7 @@ triggers:
     - tools/blobstore.py
     - vm/run-prov-test.py
     - vm/test-suite.py
----
+-->
 
 # Provisioning units
 

@@ -1,4 +1,4 @@
----
+<!--
 triggers:
   MAST_unit.2024-12-12:
     - src/acquirer.py
@@ -22,7 +22,7 @@ triggers:
     - config/phd2.py
   MAST_provisioning:
     - server/providers/desktop-shortcuts/provide-desktop-shortcuts.ps1
----
+-->
 
 # Observing night
 

@@ -1,4 +1,4 @@
----
+<!--
 triggers:
   MAST_control:
     - root/README.md
@@ -13,7 +13,7 @@ triggers:
     - files/etc/systemd/system/mast-monitor-db.service
   MAST_provisioning:
     - server/providers/windows-exporter-monitoring/**
----
+-->
 
 # Control machine services
 

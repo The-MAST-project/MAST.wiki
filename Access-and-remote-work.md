@@ -1,4 +1,4 @@
----
+<!--
 triggers:
   MAST_control:
     - root/etc/nginx/conf.d/mast-ns-control.conf
@@ -11,7 +11,7 @@ triggers:
     - memory/feedback_github_ssh_proxy.md
     - memory/feedback_weizmann_proxy.md
     - memory/feedback_no_proxy.md
----
+-->
 
 # Access and remote work
 

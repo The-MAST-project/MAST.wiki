@@ -1,4 +1,4 @@
----
+<!--
 triggers:
   MAST_unit.2024-12-12:
     - src/mount.py
@@ -13,7 +13,7 @@ triggers:
   MAST_provisioning:
     - server/providers/instrument-profiles/calibrate-instruments.ps1
     - server/providers/instrument-profiles/apply-instrument-profiles.ps1
----
+-->
 
 # Calibration and alignment
 

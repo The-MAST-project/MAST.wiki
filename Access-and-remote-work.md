@@ -1,10 +1,5 @@
 <!--
 triggers:
-  MAST_control:
-    - root/etc/nginx/conf.d/mast-ns-control.conf
-  MAST_gui:
-    - accounts/views.py
-    - MAST_gui/settings.py
   MAST_common:
     - docs/scripting-the-api.md
   mast-claude-config:
@@ -15,31 +10,7 @@ triggers:
 
 # Access and remote work
 
-How to get to MAST systems: the dashboard, the unit and spectrograph services, GitHub, and the machines' desktops.
-
-## The MAST dashboard
-
-The dashboard (MAST_gui, a Django app) is served by nginx on the site control host:
-
-**https://mast-ns-control.weizmann.ac.il/mast-dash/**
-
-Plain `http://` and the bare host both redirect there.
-
-> **Unverified:** the old MAST_gui wiki said the dashboard is reachable "while within the Weizmann VPN". The current network position (campus, VPN, or site only) has not been rechecked since the dashboard moved off the retired `mast-wis-control`.
-
-> **Unverified:** the host's certificate is issued by a MAST-local CA ([`root/usr/local/share/ca-certificates/mast-local-ca.crt`](https://github.com/The-MAST-project/MAST_control/blob/master/root/usr/local/share/ca-certificates/mast-local-ca.crt) in MAST_control), so a browser that does not trust that CA shows a certificate warning.
-
-### Signing up
-
-Only registered, approved users can sign in.
-
-1. Open the dashboard and choose **Signup**.
-2. Either sign up through a social provider (**Google**, **GitHub** or **ORCID**), which is encouraged, or create a local username and password.
-3. A local account needs a valid email address. Click the verification link that arrives; the page then says the account is awaiting admin approval.
-4. A MAST administrator approves or rejects the request. Either way, an email follows.
-5. Once approved, choose **Signin**.
-
-Signing in before approval shows *"Your account is awaiting admin approval."* Report dashboard problems on [MAST_gui issues](https://github.com/The-MAST-project/MAST_gui/issues).
+How to get to MAST systems: the unit and spectrograph services, GitHub, and the machines' desktops.
 
 ## Reaching a unit or the spectrograph from outside Neot Smadar
 
@@ -121,7 +92,6 @@ Register the machine's public key on GitHub (one key per machine), check with `s
 PWI4, PHD2 and the unit application are GUI programs, so interactive work on a unit goes through **NoMachine** rather than SSH. Every unit computer and both site hosts (`mast-ns-control`, `mast-ns-spec`) run a NoMachine server on port **4000**.
 
 - Connect with the NoMachine client to the host name (for example `mast01`), from a network that can reach it.
-- `mast-ns-control` runs the free NoMachine edition, which allows **one concurrent connection**. Repeated retries against it collide and end with *"Connection limit reached"*, which is not a licensing fault.
 - If a connection fails, see [Troubleshooting](Troubleshooting).
 
 > **Unverified:** whether port 4000 is reachable from campus or the VPN directly, or only through an SSH tunnel via `mast-ns-control` (`ssh -N -L 14000:mast01:4000 mast-ns-control`, then connect the client to `127.0.0.1:14000`).

@@ -12,6 +12,7 @@ Code and its developer documentation live in the [repos](https://github.com/The-
 ## Pages
 
 - [Access and remote work](Access-and-remote-work): reaching services from outside the site, the Weizmann proxy, NoMachine
+- [Scripting the API](Scripting-the-API): commanding a unit or the spectrograph from Python, a first script
 - [Running a unit](Running-a-unit): starting and stopping the unit service, the supervisor, power, health lines
 - [Observing night](Observing-night): from before dusk to shutdown
 - [Calibration and alignment](Calibration-and-alignment): polar alignment, homing, motor tuning, PHD2 calibration, commissioning checklist

@@ -56,6 +56,7 @@ Off-site access (SSH tunnel through `mast-ns-control`), the response envelope an
 | `acquisition.exposure`, `binning`, `gain`, `tries`, `tolerance` | the plate-solve loop |
 | `guiding.rois.fcu_v2.fiber_x`, `fiber_y` | the fiber-conjugate pixel the target is placed on |
 | `guiding.binning`, `guiding.tolerance` | spec-phase solving and guiding |
+| `guiding.exposure` | the guide exposure in seconds (default 3). The unit sets it on PHD2 at every guiding start, so a change in PHD2's own window does not stick. It must be one of the durations PHD2 offers, or guiding refuses to start. |
 | `phd2.profile`, `phd2.limit_frame` | which PHD2 profile to use, and where PHD2 may pick guide stars |
 
 The unit reads its configuration live, so an edit takes effect on the next operation without a restart.
@@ -137,7 +138,7 @@ When the unit connects PHD2's equipment, it selects the profile named in `phd2.p
 
 ### When guiding struggles
 
-The PHD2 guide log reports star loss as `Star lost - low SNR`, `low mass` or `low HFD`. Repeated star loss usually means too few stars inside the limit frame, or a frame that is too faint. Try a longer exposure, or widen `phd2.limit_frame` (set `mode` to `full_frame`).
+The PHD2 guide log reports star loss as `Star lost - low SNR`, `low mass` or `low HFD`. Repeated star loss usually means too few stars inside the limit frame, or a frame that is too faint. Raise `guiding.exposure` in the unit's configuration document (changing it in PHD2's window is overwritten at the next guiding start), or widen `phd2.limit_frame` (set `mode` to `full_frame`). The guide log header's `Exposure =` line shows the exposure actually in use.
 
 Guiding that is sluggish or never settles after anyone has touched the FCU means a stale PHD2 calibration. Recalibrate. Don't tune the guiding algorithm.
 
